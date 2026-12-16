@@ -18,6 +18,15 @@ const PUBLIC_DIR = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 
+// Overload protection (override with environment variables if ever needed).
+// Trips last a whole road trip, so old ones are never cleared automatically;
+// instead new trips are refused once the ceiling is reached.
+export const DEFAULT_LIMITS = {
+  maxTrips: Number(process.env.MAX_TRIPS || 5000),
+  maxStreams: Number(process.env.MAX_STREAMS || 3000),             // live connections in total
+  maxStreamsPerIp: Number(process.env.MAX_STREAMS_PER_IP || 40),   // per home/office network
+};
+
 const LIMITS = {
   bodyBytes: 4096,
   tripName: 40,
@@ -146,8 +155,9 @@ function sendFile(res, file) {
 
 // ---- app ---------------------------------------------------------------------
 
-export function createApp({ db, now = () => Date.now() }) {
+export function createApp({ db, now = () => Date.now(), limits = DEFAULT_LIMITS }) {
   const q = {
+    countTrips: db.prepare("SELECT count(*) AS n FROM trips"),
     insertTrip: db.prepare("INSERT INTO trips (code, name, created_at) VALUES (?, ?, ?)"),
     getTrip: db.prepare("SELECT code, name, created_at AS createdAt FROM trips WHERE code = ?"),
     insertPlayer: db.prepare("INSERT INTO players (id, trip_code, name, color, created_at) VALUES (?, ?, ?, ?, ?)"),
@@ -162,6 +172,8 @@ export function createApp({ db, now = () => Date.now() }) {
 
   // Live updates: trip code -> set of open SSE responses.
   const listeners = new Map();
+  const perIp = new Map(); // client IP -> open live connections
+  let streamCount = 0;
   function broadcast(code, event) {
     const payload = `data: ${JSON.stringify(event)}\n\n`;
     for (const res of listeners.get(code) || []) res.write(payload);
@@ -222,6 +234,7 @@ export function createApp({ db, now = () => Date.now() }) {
       const body = await readBody(req);
       const name = cleanName(body.name, LIMITS.tripName, "Trip name");
       checkCreateRate(ip);
+      if (q.countTrips.get().n >= limits.maxTrips) throw new HttpError(503, "Plate Hunt is full right now. Please try again later.");
       let code;
       do code = newCode(); while (q.getTrip.get(code));
       q.insertTrip.run(code, name, now());
@@ -243,6 +256,10 @@ export function createApp({ db, now = () => Date.now() }) {
     }
 
     if (parts.length === 4 && parts[3] === "events" && method === "GET") {
+      if (streamCount >= limits.maxStreams) throw new HttpError(503, "Plate Hunt is very busy right now. Retrying shortly.");
+      if ((perIp.get(ip) || 0) >= limits.maxStreamsPerIp) throw new HttpError(429, "Too many Plate Hunt screens open on your network. Close some tabs.");
+      streamCount += 1;
+      perIp.set(ip, (perIp.get(ip) || 0) + 1);
       res.writeHead(200, {
         ...SECURITY_HEADERS,
         "Content-Type": "text/event-stream; charset=utf-8",
@@ -254,6 +271,10 @@ export function createApp({ db, now = () => Date.now() }) {
       if (!listeners.has(trip.code)) listeners.set(trip.code, new Set());
       listeners.get(trip.code).add(res);
       req.on("close", () => {
+        streamCount -= 1;
+        const left = (perIp.get(ip) || 1) - 1;
+        if (left) perIp.set(ip, left);
+        else perIp.delete(ip);
         const set = listeners.get(trip.code);
         set?.delete(res);
         if (set && !set.size) listeners.delete(trip.code);
@@ -289,7 +310,7 @@ export function createApp({ db, now = () => Date.now() }) {
     const url = new URL(req.url, "http://localhost");
     const ip = String(req.headers["cf-connecting-ip"] || req.socket.remoteAddress || "");
     try {
-      if (url.pathname === "/healthz") return sendJson(res, 200, { ok: true });
+      if (url.pathname === "/healthz") return sendJson(res, 200, { ok: true, streams: streamCount });
       if (url.pathname.startsWith("/api/")) return await api(req, res, url, ip);
       if (req.method !== "GET" && req.method !== "HEAD") throw new HttpError(405, "Method not allowed");
 

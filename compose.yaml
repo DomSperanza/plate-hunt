@@ -4,6 +4,8 @@ services:
   app:
     build: .
     restart: unless-stopped
+    # At most 1 of the server's 16 cores, so this app can't starve the others.
+    cpus: 1.0
     volumes:
       - plate-hunt-data:/data   # the SQLite database; survives rebuilds
     # Also reachable on the home network / Tailscale for testing:

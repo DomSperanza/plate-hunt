@@ -237,7 +237,15 @@ function connect() {
     } catch { /* next reconnect will retry */ }
     flush();
   };
-  es.onerror = () => setStatus("offline", "Reconnecting…");
+  es.onerror = () => {
+    if (es.readyState === EventSource.CLOSED) {
+      // The server turned us away (busy, or too many screens on this network).
+      setStatus("offline", "Busy, retrying…");
+      setTimeout(connect, 10_000);
+    } else {
+      setStatus("offline", "Reconnecting…");
+    }
+  };
   es.onmessage = (e) => {
     const ev = JSON.parse(e.data);
     if (ev.type === "player") players.set(ev.player.id, ev.player);
