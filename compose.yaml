@@ -21,7 +21,14 @@ services:
       - traefik.docker.network=edge
       - traefik.http.routers.plates.rule=Host(`plates.dvssolutionsllc.com`)
       - traefik.http.routers.plates.entrypoints=web
+      - traefik.http.routers.plates.service=plates
       - traefik.http.services.plates.loadbalancer.server.port=3000
+      # Live-update streams get their own router/service so the server
+      # dashboard can keep their hours-long connections out of request stats.
+      - traefik.http.routers.plates-live.rule=Host(`plates.dvssolutionsllc.com`) && PathRegexp(`^/api/trips/[^/]+/events$$`)
+      - traefik.http.routers.plates-live.entrypoints=web
+      - traefik.http.routers.plates-live.service=plates-live
+      - traefik.http.services.plates-live.loadbalancer.server.port=3000
 
 volumes:
   plate-hunt-data:
