@@ -15,6 +15,13 @@ services:
     networks:
       edge:
         aliases: [plate-hunt]
+    # Traefik (server-infra) routes this hostname here; no Cloudflare change needed.
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=edge
+      - traefik.http.routers.plates.rule=Host(`plates.dvssolutionsllc.com`)
+      - traefik.http.routers.plates.entrypoints=web
+      - traefik.http.services.plates.loadbalancer.server.port=3000
 
 volumes:
   plate-hunt-data:
