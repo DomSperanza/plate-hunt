@@ -7,5 +7,5 @@ COPY public ./public
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:3000/healthz || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --start-interval=1s CMD wget -qO- http://localhost:3000/healthz || exit 1
 CMD ["node", "--disable-warning=ExperimentalWarning", "server.mjs"]
