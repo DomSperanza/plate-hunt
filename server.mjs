@@ -35,8 +35,11 @@ const LIMITS = {
   tripsPerIpPerHour: 20,
 };
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
-const COLORS = ["#5b8cff", "#ff5d73", "#3ddc97", "#ffb547", "#b48cff", "#4dd0e1",
-  "#ff8a50", "#f06292", "#aed581", "#ffd54f", "#90a4ae", "#ce93d8"];
+// Player colours: MUTCD traffic-sign colours (stop red, services blue,
+// recreation brown, construction orange, school yellow-green, warning yellow,
+// incident pink, toll purple, reserved light blue, white, a coral, a teal).
+const COLORS = ["#c8102e", "#0055a4", "#6f4e37", "#ff8200", "#c4d600", "#ffcd00",
+  "#ff4f9a", "#6d2077", "#4fa9e0", "#ffffff", "#ff7f6b", "#00a3ad"];
 
 // ---- database ----------------------------------------------------------------
 
@@ -142,6 +145,8 @@ const CONTENT_TYPES = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".webmanifest": "application/manifest+json",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 function sendFile(res, file) {

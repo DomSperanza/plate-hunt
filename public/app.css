@@ -1,100 +1,164 @@
+/* Plate Hunt: American highway signage.
+ *
+ * Colours follow the MUTCD sign palette (FHWA), using the common digital
+ * approximations: guide-sign green #006747 (Pantone 342), warning yellow
+ * #FFCD00, regulatory white and black, on an asphalt background. Panels are
+ * drawn like guide signs: green with an inset white border line.
+ * Type: Overpass (SIL OFL), an open-source face based on the FHWA "Highway
+ * Gothic" road-sign alphabets, self-hosted. */
+
+@font-face {
+  font-family: "Overpass";
+  src: url("/fonts/overpass.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
-  --bg: #0f1220;
-  --panel: #181c2f;
-  --panel-2: #20253d;
-  --text: #e8eaf6;
-  --muted: #9aa0bd;
-  --accent: #5b8cff;
-  --good: #3ddc97;
-  --warn: #ffb547;
-  --bad: #ff5d73;
-  --radius: 14px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --asphalt: #26292b;
+  --asphalt-2: #33373a;
+  --green: #006747;
+  --green-2: #0b7a55;
+  --white: #ffffff;
+  --black: #111111;
+  --yellow: #ffcd00;
+  --muted: #b7c9c0;
+  --line: rgba(255, 255, 255, 0.85);
+  --radius: 12px;
+  /* kept for older inline styles */
+  --accent: var(--yellow);
+  font-family: "Overpass", "Highway Gothic", system-ui, sans-serif;
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
-a { color: var(--accent); }
+html, body { margin: 0; min-height: 100%; color: var(--white); }
+body {
+  font-size: 16.5px;
+  background-color: var(--asphalt);
+  /* Asphalt grain plus a dashed lane line running down the left edge. */
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  width: 4px;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0 34px, transparent 34px 70px);
+  z-index: 0;
+}
+@media (max-width: 760px) { body::before { display: none; } }
+a { color: var(--yellow); font-weight: 700; }
+[hidden] { display: none !important; }
 
+/* Header: an overhead guide sign. */
 header.site {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--panel-2);
+  padding: 10px 16px;
+  margin: 10px;
+  border: 3px solid var(--white);
+  border-radius: var(--radius);
+  background: var(--green);
+  box-shadow: 0 0 0 4px var(--green), 0 10px 0 -2px rgba(0, 0, 0, 0.35);
 }
-header.site a.home { color: var(--text); text-decoration: none; font-weight: 800; letter-spacing: 0.02em; }
+header.site a.home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+header.site a.home img { width: 30px; height: 30px; }
 header.site .spacer { flex: 1; }
 
-main { max-width: 760px; margin: 0 auto; padding: 20px 16px 64px; }
-h1 { margin: 0 0 6px; font-size: 1.7rem; }
-h2 { margin: 0 0 10px; font-size: 1.1rem; }
-p.lead { margin: 0 0 20px; color: var(--muted); }
+main { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 18px 16px 64px; }
+h1 { margin: 0 0 6px; font-size: clamp(2rem, 8vw, 2.6rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.01em; }
+h2 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 800; }
+p.lead { margin: 0 0 22px; color: #d5ddd9; font-size: 1.08rem; }
+.muted { color: var(--muted); }
 
+/* Panels are guide signs: green field, inset white border line. */
 .panel {
   padding: 18px;
-  margin-bottom: 16px;
+  margin: 4px 4px 20px;
+  border: 3px solid var(--white);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--green);
+  box-shadow: 0 0 0 4px var(--green), 0 10px 0 -2px rgba(0, 0, 0, 0.35);
 }
 
 label.field { display: block; margin-bottom: 12px; }
-label.field span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.85rem; }
+label.field span { display: block; margin-bottom: 6px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 input[type="text"] {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid var(--panel-2);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--text);
+  border: 3px solid var(--black);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--black);
   font: inherit;
   font-size: 16px; /* keeps iPhone from zooming in */
+  font-weight: 700;
 }
-input[type="text"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
-input.code { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700; }
+input[type="text"]:focus { outline: 4px solid var(--yellow); outline-offset: 1px; }
+input.code { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 800; }
 
+/* Buttons: yellow warning-sign panels; secondary ones are white regulatory signs. */
 button {
   font: inherit;
   padding: 11px 18px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--accent);
-  color: white;
-  font-weight: 700;
+  border: 3px solid var(--black);
+  border-radius: 8px;
+  background: var(--yellow);
+  color: var(--black);
+  font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 4px 0 var(--black);
+  transition: transform 0.06s, box-shadow 0.06s;
 }
-button.secondary { background: var(--panel-2); color: var(--text); }
-button.danger { background: var(--bad); }
-button:disabled { opacity: 0.5; cursor: default; }
+button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--black); }
+button.secondary { background: var(--white); }
+button.danger { background: #c8102e; color: var(--white); }
+button:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-.error { min-height: 1.3em; margin: 8px 0 0; color: var(--bad); font-size: 0.9rem; }
-.muted { color: var(--muted); }
-[hidden] { display: none !important; }
+.error { min-height: 1.2em; margin: 8px 0 0; color: var(--yellow); font-weight: 700; font-size: 0.92rem; }
 
-/* trip list on the home page */
+/* Trip list on the home page */
 .trips { display: grid; gap: 8px; }
 .trips a {
   display: flex;
   justify-content: space-between;
+  gap: 10px;
   padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--panel-2);
-  color: var(--text);
+  border: 2px solid var(--white);
+  border-radius: 8px;
+  background: var(--green-2);
+  color: var(--white);
   text-decoration: none;
 }
-.trips a .code { color: var(--muted); font-family: ui-monospace, monospace; }
+.trips a .code { font-weight: 800; letter-spacing: 0.12em; }
 
-/* plate-shaped code badge */
+/* The trip code: an actual license plate. */
 .plate {
   display: inline-block;
-  padding: 4px 12px;
-  border: 2px solid var(--text);
+  padding: 3px 12px 1px;
+  border: 3px solid #1d2a6b;
   border-radius: 8px;
-  background: #f4f4f4;
-  color: #1a237e;
-  font-family: ui-monospace, monospace;
-  font-weight: 800;
-  letter-spacing: 0.15em;
+  background: linear-gradient(#f7f7f2, #e6e8e1);
+  color: #1d2a6b;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  box-shadow: inset 0 0 0 2px #fff;
 }

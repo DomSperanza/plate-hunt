@@ -53,6 +53,16 @@ function buildMap() {
   }
 }
 
+// Black or white text, whichever reads better on a sign colour.
+function readableOn(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.22 ? "#111111" : "#ffffff";
+}
+
 function timeLabel(ms) {
   const d = new Date(ms);
   const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -68,7 +78,9 @@ function render() {
     const r = REGION_BY_CODE.get(region);
     b.classList.toggle("found", Boolean(s));
     b.classList.toggle("pending", Boolean(s?.pending));
-    b.style.backgroundColor = s ? players.get(s.playerId)?.color || "var(--accent)" : "";
+    const color = s ? players.get(s.playerId)?.color || "#ffcd00" : "";
+    b.style.backgroundColor = color;
+    b.style.color = color ? readableOn(color) : "";
     b.title = s ? `${r.name}: spotted by ${players.get(s.playerId)?.name || "someone"}` : r.name;
     b.setAttribute("aria-label", b.title);
     b.setAttribute("aria-pressed", String(Boolean(s)));
