@@ -1,0 +1,24 @@
+name: plate-hunt
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - plate-hunt-data:/data   # the SQLite database; survives rebuilds
+    # Also reachable on the home network / Tailscale for testing:
+    # http://dvs-server:8081
+    ports:
+      - "8081:3000"
+    # The shared Cloudflare Tunnel (server-infra) reaches this app as
+    # http://plate-hunt:3000 for plates.dvssolutionsllc.com.
+    networks:
+      edge:
+        aliases: [plate-hunt]
+
+volumes:
+  plate-hunt-data:
+
+networks:
+  edge:
+    external: true

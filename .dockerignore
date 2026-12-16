@@ -1,0 +1,11 @@
+.git
+node_modules
+data
+backups
+test
+scripts
+.deployed-commit
+.failed-commit
+Makefile
+README.md
+compose.yaml

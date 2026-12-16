@@ -1,0 +1,100 @@
+:root {
+  --bg: #0f1220;
+  --panel: #181c2f;
+  --panel-2: #20253d;
+  --text: #e8eaf6;
+  --muted: #9aa0bd;
+  --accent: #5b8cff;
+  --good: #3ddc97;
+  --warn: #ffb547;
+  --bad: #ff5d73;
+  --radius: 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+a { color: var(--accent); }
+
+header.site {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--panel-2);
+}
+header.site a.home { color: var(--text); text-decoration: none; font-weight: 800; letter-spacing: 0.02em; }
+header.site .spacer { flex: 1; }
+
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 64px; }
+h1 { margin: 0 0 6px; font-size: 1.7rem; }
+h2 { margin: 0 0 10px; font-size: 1.1rem; }
+p.lead { margin: 0 0 20px; color: var(--muted); }
+
+.panel {
+  padding: 18px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+label.field { display: block; margin-bottom: 12px; }
+label.field span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.85rem; }
+input[type="text"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--panel-2);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* keeps iPhone from zooming in */
+}
+input[type="text"]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+input.code { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700; }
+
+button {
+  font: inherit;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.secondary { background: var(--panel-2); color: var(--text); }
+button.danger { background: var(--bad); }
+button:disabled { opacity: 0.5; cursor: default; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.error { min-height: 1.3em; margin: 8px 0 0; color: var(--bad); font-size: 0.9rem; }
+.muted { color: var(--muted); }
+[hidden] { display: none !important; }
+
+/* trip list on the home page */
+.trips { display: grid; gap: 8px; }
+.trips a {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.trips a .code { color: var(--muted); font-family: ui-monospace, monospace; }
+
+/* plate-shaped code badge */
+.plate {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  background: #f4f4f4;
+  color: #1a237e;
+  font-family: ui-monospace, monospace;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plate Hunt</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0f1220">
+  <link rel="stylesheet" href="/app.css">
+  <style>
+    .status { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; }
+    .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .status.live::before { background: var(--good); }
+    .status.offline::before { background: var(--bad); }
+
+    .trip-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+    .trip-head h1 { margin: 0; flex: 1 1 100%; }
+    .share-hint { margin: -4px 0 14px; color: var(--warn); }
+
+    .progress { margin-bottom: 14px; }
+    .progress .count { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .progress .bar { height: 10px; margin: 8px 0 6px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+    .progress .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--good)); transition: width 0.4s; }
+
+    #offline { padding: 10px 14px; margin-bottom: 14px; border-radius: 10px; background: #3a2a10; color: var(--warn); }
+
+    #us-map {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(8, auto);
+      gap: 4px;
+    }
+    .tile {
+      aspect-ratio: 1;
+      padding: 0;
+      border-radius: 6px;
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: clamp(0.6rem, 2.6vw, 0.95rem);
+      font-weight: 800;
+      transition: transform 0.1s, background-color 0.2s;
+      touch-action: manipulation;
+    }
+    .tile:active { transform: scale(0.92); }
+    .tile.found { color: #0f1220; }
+    .tile.pending { outline: 2px dashed var(--warn); outline-offset: -3px; }
+    .tile.flash { animation: flash 0.6s; }
+    @keyframes flash { 30% { transform: scale(1.25); } }
+
+    /* Phones: give the 12-column map as much width as possible for bigger tiles. */
+    @media (max-width: 520px) {
+      main { padding-left: 10px; padding-right: 10px; }
+      .panel.map-panel { padding: 14px 6px; }
+      .panel.map-panel h2 { padding-left: 8px; }
+      #us-map { gap: 3px; }
+    }
+
+    #ca-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    #ca-list .tile { aspect-ratio: auto; min-width: 46px; padding: 10px 8px; font-size: 0.9rem; }
+
+    .players { display: grid; gap: 6px; }
+    .player { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--panel-2); }
+    .player .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+    .player .name { flex: 1; }
+    .player .you { color: var(--muted); font-size: 0.8rem; }
+    .player .n { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    #feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    #feed li { display: flex; gap: 10px; align-items: baseline; }
+    #feed .when { margin-left: auto; color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+
+    dialog {
+      width: min(92vw, 380px);
+      padding: 20px;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--text);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+    dialog h2 { margin: 0 0 6px; }
+    dialog p { margin: 0 0 16px; color: var(--muted); }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a class="home" href="/">🚗 Plate Hunt</a>
+    <span class="spacer"></span>
+    <span class="status" id="status">Connecting…</span>
+  </header>
+  <main>
+    <section id="missing" class="panel" hidden>
+      <h2>No trip with that code</h2>
+      <p class="muted">Check the code with whoever started the trip.</p>
+      <a href="/">Back to Plate Hunt</a>
+    </section>
+
+    <section id="join-view" class="panel" hidden>
+      <h2 id="join-title">Join this trip</h2>
+      <form id="join-form">
+        <label class="field"><span>Your name</span>
+          <input type="text" name="playerName" maxlength="24" placeholder="Your name" autocomplete="given-name" required>
+        </label>
+        <button type="submit">Join trip</button>
+        <p class="error" id="join-error" role="alert"></p>
+      </form>
+      <p class="muted">Already joined on another phone? Use the same name to pick up where you left off.</p>
+    </section>
+
+    <div id="trip-view" hidden>
+      <div class="trip-head">
+        <h1 id="trip-name"></h1>
+        <span class="plate" id="trip-code"></span>
+        <button class="secondary" id="share">Share</button>
+      </div>
+      <p class="share-hint" id="share-hint" hidden>Send this code or link to everyone in the car so they can join.</p>
+
+      <div id="offline" hidden></div>
+
+      <section class="panel progress">
+        <div class="count" id="count"></div>
+        <div class="bar"><span id="bar"></span></div>
+        <div class="muted" id="count-detail"></div>
+      </section>
+
+      <section class="panel map-panel">
+        <h2>United States</h2>
+        <div id="us-map" role="group" aria-label="US states"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Canada</h2>
+        <div id="ca-list" role="group" aria-label="Canadian provinces and territories"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Spotters</h2>
+        <div class="players" id="players"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Recent spots</h2>
+        <ul id="feed"></ul>
+        <p class="muted" id="feed-empty">Nothing yet. Tap a state when you see its plate!</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="detail">
+    <h2 id="detail-title"></h2>
+    <p id="detail-sub"></p>
+    <div class="row">
+      <button class="danger" id="detail-undo">Unmark</button>
+      <button class="secondary" id="detail-close">Close</button>
+    </div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/trip.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plate Hunt</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0f1220">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="site">
+    <a class="home" href="/">🚗 Plate Hunt</a>
+  </header>
+  <main>
+    <h1>Spot every plate</h1>
+    <p class="lead">A road trip game for the whole car. Start a trip, share the code, and everyone's phone fills in the same map as you spot license plates from every state and Canadian province.</p>
+
+    <section class="panel" id="my-trips" hidden>
+      <h2>Your trips</h2>
+      <div class="trips" id="trip-list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Start a trip</h2>
+      <form id="create-form">
+        <label class="field"><span>Trip name</span>
+          <input type="text" name="name" maxlength="40" placeholder="Summer 2027 to the coast" required>
+        </label>
+        <label class="field"><span>Your name</span>
+          <input type="text" name="playerName" maxlength="24" placeholder="Dom" autocomplete="given-name" required>
+        </label>
+        <button type="submit">Start trip</button>
+        <p class="error" id="create-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Join a trip</h2>
+      <form id="join-form">
+        <label class="field"><span>Trip code</span>
+          <input class="code" type="text" name="code" maxlength="8" placeholder="ABC123" autocomplete="off" autocapitalize="characters" required>
+        </label>
+        <button type="submit" class="secondary">Join</button>
+        <p class="error" id="join-error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="/home.js"></script>
+</body>
+</html>
